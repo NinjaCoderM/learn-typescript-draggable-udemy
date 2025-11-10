@@ -1,3 +1,4 @@
 .idea
 learn_typescript_udemy.iml
-/.idea/
+/**/*.js
+.node_modules
