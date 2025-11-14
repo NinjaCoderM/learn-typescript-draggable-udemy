@@ -2,3 +2,5 @@
 learn_typescript_udemy.iml
 /**/*.js
 .node_modules
+node_modules
+dist
