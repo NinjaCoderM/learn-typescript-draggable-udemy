@@ -26,7 +26,7 @@ class ProjectInput {
     private submitHandler(event: Event) {
         event.preventDefault();
         const input = this.gatherUserInput();
-        if(Array.isArray(input)&&input.length>0) {
+        if (Array.isArray(input) && input.length > 0) {
             const [title, description, peopleInput] = input;
             console.log(title, description, peopleInput);
             this.clearInput()
@@ -34,19 +34,51 @@ class ProjectInput {
         console.log(`Button clicked! Form submitted. ${input}`);
     }
 
-    private gatherUserInput(): [string, string, number]|void{
-        if(this.titleInputElement.value.length===0 || this.descriptionInputElement.value.length===0 || this.peopleInputElement.value.length===0) {
-            alert("Please enter a valid input");
+    private gatherUserInput(): [string, string, number] | void {
+        if(!this.validate({value: this.titleInputElement.value, required: true, minLength: 3})
+           || !this.validate({value: this.descriptionInputElement.value, required: true, minLength: 3})
+           || !this.validate({value: +this.peopleInputElement.value, required: true, min: 1})) {
+            alert("Please enter a valid input!!!!!!");
             return;
         }
-        return [this.titleInputElement.value, this.descriptionInputElement.value, this.peopleInputElement.valueAsNumber ];
+        return [this.titleInputElement.value, this.descriptionInputElement.value, this.peopleInputElement.valueAsNumber];
     }
 
-    public clearInput(){
+    public clearInput() {
         this.titleInputElement.value = '';
         this.descriptionInputElement.value = '';
         this.peopleInputElement.value = '';
     }
+
+    private validate(validatableInput: Validatable) {
+        let isValid = true;
+        if (validatableInput.required) {
+            isValid = isValid && (!!validatableInput.value) && validatableInput.value.toString().trim().length !== 0
+        }
+        if (validatableInput.minLength != null && typeof validatableInput.value === 'string'){
+            isValid = isValid  && validatableInput.value.length >= validatableInput.minLength;
+        }
+        if (validatableInput.maxLength != null && typeof validatableInput.value === 'string'){
+            isValid = isValid && validatableInput.value.length <= validatableInput.maxLength;
+        }
+        if (validatableInput.min != null && typeof validatableInput.value === 'number'){
+            isValid = isValid && validatableInput.value >= validatableInput.min;
+        }
+        if (validatableInput.max != null && typeof validatableInput.value === 'number'){
+            isValid = isValid && validatableInput.value <= validatableInput.max;
+        }
+        return isValid;
+    }
+}
+
+
+interface Validatable {
+    value: string|number;
+    required?: boolean;
+    minLength?: number;
+    maxLength?: number;
+    min?: number;
+    max?: number;
 }
 
 new ProjectInput();
