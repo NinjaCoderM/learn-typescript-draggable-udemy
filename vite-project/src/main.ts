@@ -25,7 +25,12 @@ class ProjectInput {
 
     private submitHandler(event: Event) {
         event.preventDefault();
-        console.log(`Button clicked! Form submitted. ${this.titleInputElement.value}`);
+        const input = this.gatherUserInput();
+        console.log(`Button clicked! Form submitted. ${input}`);
+    }
+
+    private gatherUserInput(): [string, string, number]{
+        return [this.titleInputElement.value, this.titleInputElement.value, this.peopleInputElement.valueAsNumber ];
     }
 }
 
