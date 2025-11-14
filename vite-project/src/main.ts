@@ -26,11 +26,26 @@ class ProjectInput {
     private submitHandler(event: Event) {
         event.preventDefault();
         const input = this.gatherUserInput();
+        if(Array.isArray(input)&&input.length>0) {
+            const [title, description, peopleInput] = input;
+            console.log(title, description, peopleInput);
+            this.clearInput()
+        }
         console.log(`Button clicked! Form submitted. ${input}`);
     }
 
-    private gatherUserInput(): [string, string, number]{
-        return [this.titleInputElement.value, this.titleInputElement.value, this.peopleInputElement.valueAsNumber ];
+    private gatherUserInput(): [string, string, number]|void{
+        if(this.titleInputElement.value.length===0 || this.descriptionInputElement.value.length===0 || this.peopleInputElement.value.length===0) {
+            alert("Please enter a valid input");
+            return;
+        }
+        return [this.titleInputElement.value, this.descriptionInputElement.value, this.peopleInputElement.valueAsNumber ];
+    }
+
+    public clearInput(){
+        this.titleInputElement.value = '';
+        this.descriptionInputElement.value = '';
+        this.peopleInputElement.value = '';
     }
 }
 
