@@ -1,12 +1,48 @@
+class ProjectState {
+    private listeners: Function[] = []
+    private projects:  {
+        id: `${string}-${string}-${string}-${string}-${string}`;
+        title: string;
+        description: string;
+        people: number }[] = []
+    private static instance: ProjectState;
+    private constructor() {}
+    static getInstance() {
+        if (!ProjectState.instance) {
+            ProjectState.instance = new ProjectState();
+        }
+        return ProjectState.instance;
+    }
+    addProject(title: string, description: string, numberOrPeople: number) {
+        const newProject = {
+            id: crypto.randomUUID(),
+            title: title,
+            description: description,
+            people: numberOrPeople
+        }
+        this.projects.push(newProject);
+        this.listeners.forEach(listener => {
+            listener(this.projects.slice())
+        })
+    }
+    addListener(listenerFn: Function) {
+        this.listeners.push(listenerFn);
+    }
+}
+
+const projectState = ProjectState.getInstance();
+
 class ProjectList {
 
     private typeOfProjectList: 'active' | 'finished';
     private node: DocumentFragment;
     private element: HTMLElement;
+    private assignedProjects: any[];
 
     constructor(typeOfProjectList: 'active' | 'finished') {
         this.typeOfProjectList = typeOfProjectList;
         const template = document.getElementById('project-list')! as HTMLTemplateElement;
+        this.assignedProjects =  [];
 
         const node = document.importNode(template.content, true);
         this.node = node;
@@ -15,8 +51,23 @@ class ProjectList {
         element.id = `${this.typeOfProjectList}-projects`
         this.element = element;
 
+        projectState.addListener((projects: any[]) => {
+            this.assignedProjects = projects;
+            this.renderProjects();
+        });
+
         this.attach();
         this.renderContente()
+
+    }
+
+    private renderProjects(){
+        const listEl = document.getElementById(`${this.typeOfProjectList}-projects`)! as HTMLUListElement;
+        this.assignedProjects.forEach((project: any) => {
+            const listItem = document.createElement('li');
+            listItem.textContent = project.title;
+            listEl.appendChild(listItem)
+        })
 
     }
 
@@ -64,6 +115,7 @@ class ProjectInput {
         if (Array.isArray(input) && input.length > 0) {
             const [title, description, peopleInput] = input;
             console.log(title, description, peopleInput);
+            projectState.addProject(title, description, peopleInput);
             this.clearInput()
         }
         console.log(`Button clicked! Form submitted. ${input}`);
