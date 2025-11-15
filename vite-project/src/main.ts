@@ -1,10 +1,17 @@
+
+interface IProject {
+    id: `${string}-${string}-${string}-${string}-${string}`;
+    title: string;
+    description: string;
+    people: number,
+    status: 'active'|'finished';
+}
+
+type Listener = (projects: IProject[]) => void;
+
 class ProjectState {
-    private listeners: Function[] = []
-    private projects:  {
-        id: `${string}-${string}-${string}-${string}-${string}`;
-        title: string;
-        description: string;
-        people: number }[] = []
+    private listeners: Listener[] = []
+    private projects:  IProject[] = []
     private static instance: ProjectState;
     private constructor() {}
     static getInstance() {
@@ -14,18 +21,19 @@ class ProjectState {
         return ProjectState.instance;
     }
     addProject(title: string, description: string, numberOrPeople: number) {
-        const newProject = {
+        const newProject: IProject = {
             id: crypto.randomUUID(),
             title: title,
             description: description,
-            people: numberOrPeople
+            people: numberOrPeople,
+            status: 'active',
         }
         this.projects.push(newProject);
         this.listeners.forEach(listener => {
             listener(this.projects.slice())
         })
     }
-    addListener(listenerFn: Function) {
+    addListener(listenerFn: Listener) {
         this.listeners.push(listenerFn);
     }
 }
@@ -37,7 +45,7 @@ class ProjectList {
     private typeOfProjectList: 'active' | 'finished';
     private node: DocumentFragment;
     private element: HTMLElement;
-    private assignedProjects: any[];
+    private assignedProjects: IProject[];
 
     constructor(typeOfProjectList: 'active' | 'finished') {
         this.typeOfProjectList = typeOfProjectList;
@@ -51,8 +59,12 @@ class ProjectList {
         element.id = `${this.typeOfProjectList}-projects`
         this.element = element;
 
-        projectState.addListener((projects: any[]) => {
-            this.assignedProjects = projects;
+        projectState.addListener((projects: IProject[]) => {
+            projects.forEach((project: IProject) => {
+                if(typeOfProjectList===project.status && !this.assignedProjects.find(p=>p.id === project.id)) {
+                    this.assignedProjects.push(project);
+                }
+            })
             this.renderProjects();
         });
 
@@ -63,7 +75,8 @@ class ProjectList {
 
     private renderProjects(){
         const listEl = document.getElementById(`${this.typeOfProjectList}-projects`)! as HTMLUListElement;
-        this.assignedProjects.forEach((project: any) => {
+        listEl.innerHTML = '';
+        this.assignedProjects.forEach((project: IProject) => {
             const listItem = document.createElement('li');
             listItem.textContent = project.title;
             listEl.appendChild(listItem)
