@@ -75,17 +75,19 @@ class ProjectList {
 
     private renderProjects(){
         const listEl = document.getElementById(`${this.typeOfProjectList}-projects`)! as HTMLUListElement;
-        listEl.innerHTML = '';
+        const childUl = listEl.querySelector('ul')! as HTMLUListElement;
+        childUl.innerHTML = '';
+        //listEl.appendChild(document.createElement('ul'));
         this.assignedProjects.forEach((project: IProject) => {
             const listItem = document.createElement('li');
             listItem.textContent = project.title;
-            listEl.appendChild(listItem)
+            childUl.appendChild(listItem)
         })
 
     }
 
     private renderContente (){
-        const listId = `${this.typeOfProjectList}-projects`;
+        const listId = `${this.typeOfProjectList}-projects-list`;
         this.element.querySelector('ul')!.id = listId;
         this.element.querySelector('h2')!.textContent = this.typeOfProjectList.toUpperCase() + ' PROJECTS';
 
