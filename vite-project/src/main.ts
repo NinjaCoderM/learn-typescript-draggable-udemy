@@ -1,3 +1,38 @@
+class ProjectList {
+
+    private typeOfProjectList: 'active' | 'finished';
+    private node: DocumentFragment;
+    private element: HTMLElement;
+
+    constructor(typeOfProjectList: 'active' | 'finished') {
+        this.typeOfProjectList = typeOfProjectList;
+        const template = document.getElementById('project-list')! as HTMLTemplateElement;
+
+        const node = document.importNode(template.content, true);
+        this.node = node;
+
+        const element = node.firstElementChild as HTMLElement;
+        element.id = `${this.typeOfProjectList}-projects`
+        this.element = element;
+
+        this.attach();
+        this.renderContente()
+
+    }
+
+    private renderContente (){
+        const listId = `${this.typeOfProjectList}-projects`;
+        this.element.querySelector('ul')!.id = listId;
+        this.element.querySelector('h2')!.textContent = this.typeOfProjectList.toUpperCase() + ' PROJECTS';
+
+
+    }
+
+    private attach(){
+            document.getElementById('app')!.append(this.node);
+    }
+}
+
 class ProjectInput {
     form: HTMLFormElement;
     titleInputElement: HTMLInputElement;
@@ -82,4 +117,6 @@ interface Validatable {
 }
 
 new ProjectInput();
+new ProjectList('active');
+new ProjectList('finished');
 
