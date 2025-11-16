@@ -40,12 +40,23 @@ class ProjectState {
             status: 'active',
         }
         this.projects.push(newProject);
-        this.listeners.forEach(listener => {
-            listener(this.projects.slice())
-        })
+        this.updateListeners();
     }
     addListener(listenerFn: Listener) {
         this.listeners.push(listenerFn);
+    }
+    moveProject(prjId: string, targetStatus: 'active' | 'finished') {
+        //console.log(this.projects)
+        const project = this.projects.find(p => p.id === prjId);
+        if (project && project.status !== targetStatus) {
+            project.status = targetStatus;
+            this.updateListeners();
+        }
+    }
+    private updateListeners(){
+        this.listeners.forEach(listener => {
+            listener(this.projects.slice())
+        })
     }
 }
 
@@ -72,6 +83,7 @@ class ProjectList implements DragTarget{
 
         this.configure();
         projectState.addListener((projects: IProject[]) => {
+            this.assignedProjects = [];
             projects.forEach((project: IProject) => {
                 if(typeOfProjectList===project.status && !this.assignedProjects.find(p=>p.id === project.id)) {
                     this.assignedProjects.push(project);
@@ -99,7 +111,8 @@ class ProjectList implements DragTarget{
     }
 
     dropHandler(event: DragEvent): void {
-        console.log(event.dataTransfer!.getData('text/plain'));
+        const prjId = event.dataTransfer!.getData('text/plain');
+        projectState.moveProject(prjId, this.typeOfProjectList)
     }
 
     private renderProjects(){
