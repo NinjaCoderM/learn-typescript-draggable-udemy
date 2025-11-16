@@ -4,6 +4,11 @@ interface Draggable {
     dragEndHandler(event: DragEvent): void;
 }
 
+interface DragTarget {
+    dragOverHandler(event: DragEvent): void;
+    dropHandler(event: DragEvent): void;
+    dragLeaveHandler(event: DragEvent): void;
+}
 
 interface IProject {
     id: `${string}-${string}-${string}-${string}-${string}`;
@@ -46,7 +51,7 @@ class ProjectState {
 
 const projectState = ProjectState.getInstance();
 
-class ProjectList {
+class ProjectList implements DragTarget{
 
     private typeOfProjectList: 'active' | 'finished';
     private node: DocumentFragment;
@@ -65,6 +70,7 @@ class ProjectList {
         element.id = `${this.typeOfProjectList}-projects`
         this.element = element;
 
+        this.configure();
         projectState.addListener((projects: IProject[]) => {
             projects.forEach((project: IProject) => {
                 if(typeOfProjectList===project.status && !this.assignedProjects.find(p=>p.id === project.id)) {
@@ -77,6 +83,21 @@ class ProjectList {
         this.attach();
         this.renderContente()
 
+    }
+
+    dragLeaveHandler(_: DragEvent): void {
+        const childUl = this.element.querySelector('ul')! as HTMLUListElement;
+        childUl.classList.remove('droppable');
+    }
+
+    dragOverHandler(_: DragEvent): void {
+        //console.log('dragOverHandler', event);
+        const childUl = this.element.querySelector('ul')! as HTMLUListElement;
+        childUl.classList.add('droppable');
+    }
+
+    dropHandler(event: DragEvent): void {
+      
     }
 
     private renderProjects(){
@@ -103,6 +124,12 @@ class ProjectList {
 
     private attach(){
             document.getElementById('app')!.append(this.node);
+    }
+
+    private configure(){
+        this.element.addEventListener('dragover', this.dragOverHandler.bind(this));
+        this.element.addEventListener('dragleave', this.dragLeaveHandler.bind(this));
+        this.element.addEventListener('drop', this.dropHandler.bind(this));
     }
 }
 
