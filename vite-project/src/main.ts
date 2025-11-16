@@ -79,9 +79,10 @@ class ProjectList {
         childUl.innerHTML = '';
         //listEl.appendChild(document.createElement('ul'));
         this.assignedProjects.forEach((project: IProject) => {
-            const listItem = document.createElement('li');
-            listItem.textContent = project.title;
-            childUl.appendChild(listItem)
+            new ProjectItem(project.title, project, childUl)
+            //const listItem = document.createElement('li');
+            //listItem.textContent = project.title;
+            //childUl.appendChild(listItem)
         })
 
     }
@@ -96,6 +97,40 @@ class ProjectList {
 
     private attach(){
             document.getElementById('app')!.append(this.node);
+    }
+}
+
+class ProjectItem {
+    private node: DocumentFragment;
+    private element: HTMLElement;
+    private project: IProject;
+    private childUL: HTMLUListElement
+
+    constructor(hostId: string, project: IProject, childUL: HTMLUListElement) {
+        this.childUL = childUL;
+        this.project = project;
+        const template = document.getElementById('single-project')! as HTMLTemplateElement;
+
+        const node = document.importNode(template.content, true);
+        this.node = node;
+
+        const element = node.firstElementChild as HTMLElement;
+        element.id = hostId
+        this.element = element;
+
+        this.attach();
+        this.renderContente()
+
+    }
+
+    private renderContente (){
+        this.element.querySelector('h2')!.textContent = this.project.title;
+        this.element.querySelector('h3')!.textContent = this.project.people.toString();
+        this.element.querySelector('p')!.textContent = this.project.description;
+    }
+
+    private attach(){
+        this.childUL.append(this.node);
     }
 }
 
