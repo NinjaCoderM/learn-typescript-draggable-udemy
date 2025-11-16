@@ -90,14 +90,16 @@ class ProjectList implements DragTarget{
         childUl.classList.remove('droppable');
     }
 
-    dragOverHandler(_: DragEvent): void {
-        //console.log('dragOverHandler', event);
-        const childUl = this.element.querySelector('ul')! as HTMLUListElement;
-        childUl.classList.add('droppable');
+    dragOverHandler(event: DragEvent): void {
+        if(event.dataTransfer && event.dataTransfer.types[0] === 'text/plain'){
+            event.preventDefault(); //Default is not allow drooping -> drop only allowed when preventDefault
+            const childUl = this.element.querySelector('ul')! as HTMLUListElement;
+            childUl.classList.add('droppable');
+        }
     }
 
     dropHandler(event: DragEvent): void {
-      
+        console.log(event.dataTransfer!.getData('text/plain'));
     }
 
     private renderProjects(){
@@ -161,7 +163,8 @@ class ProjectItem implements Draggable{
     }
 
     dragStartHandler(event: DragEvent): void {
-        console.log('dragStartHandler', event);
+        event.dataTransfer!.setData('text/plain', this.project.id);
+        event.dataTransfer!.effectAllowed = 'move';
     }
 
 
