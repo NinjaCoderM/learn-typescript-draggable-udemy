@@ -1,14 +1,4 @@
-
-interface Draggable {
-    dragStartHandler(event: DragEvent): void;
-    dragEndHandler(event: DragEvent): void;
-}
-
-interface DragTarget {
-    dragOverHandler(event: DragEvent): void;
-    dropHandler(event: DragEvent): void;
-    dragLeaveHandler(event: DragEvent): void;
-}
+import type {Draggable, DragTarget} from "./models/drag-drop-interfaces.ts";
 
 interface IProject {
     id: `${string}-${string}-${string}-${string}-${string}`;
