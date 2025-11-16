@@ -97,6 +97,7 @@ button:active {
 .projects li h2 {
     color: #ff0062;
     margin: 0.5rem 0;
+    background: white;
 }
 
 #finished-projects li h2 {

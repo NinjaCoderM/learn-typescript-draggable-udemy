@@ -1,4 +1,10 @@
 
+interface Draggable {
+    dragStartHandler(event: DragEvent): void;
+    dragEndHandler(event: DragEvent): void;
+}
+
+
 interface IProject {
     id: `${string}-${string}-${string}-${string}-${string}`;
     title: string;
@@ -100,7 +106,7 @@ class ProjectList {
     }
 }
 
-class ProjectItem {
+class ProjectItem implements Draggable{
     private node: DocumentFragment;
     private element: HTMLElement;
     private project: IProject;
@@ -118,10 +124,20 @@ class ProjectItem {
         element.id = hostId
         this.element = element;
 
+        this.configure();
         this.attach();
         this.renderContente()
-
     }
+
+    dragEndHandler(_: DragEvent): void {
+        console.log('dragEnd');
+    }
+
+    dragStartHandler(event: DragEvent): void {
+        console.log('dragStartHandler', event);
+    }
+
+
 
     private renderContente (){
         this.element.querySelector('h2')!.textContent = this.project.title;
@@ -131,6 +147,11 @@ class ProjectItem {
 
     private attach(){
         this.childUL.append(this.node);
+    }
+
+    private configure(){
+        this.element.addEventListener('dragstart', this.dragStartHandler.bind(this));
+        this.element.addEventListener('dragend', this.dragEndHandler.bind(this));
     }
 }
 
